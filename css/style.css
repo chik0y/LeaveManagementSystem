@@ -1,0 +1,8 @@
+th {
+    border: 1px solid black !important;
+    padding: 10px 25px 10px 25px;
+}
+td {
+    border: 1px solid black;
+    text-align: center;
+}
