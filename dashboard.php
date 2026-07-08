@@ -16,7 +16,7 @@ $_SESSION['UserLogin'];
 
 $id = $_GET['ID'];
 
-echo "Welcome ".$_SESSION['Role'];
+
 
 $search = $_GET['search'] ?? '';
 
@@ -73,7 +73,9 @@ if (!empty($search)) {
     }
 
 
-} else {
+} 
+
+else {
 
     $col_stmt = $pdo->prepare("SELECT COUNT(*) FROM `tbl_leave_applications` INNER JOIN tbl_personnel 
                                 ON tbl_leave_applications.user_id = tbl_personnel.id");
@@ -121,77 +123,160 @@ if (!empty($search)) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <a href="logout.php">Logout</a> <br>
+
+
+<div class="wrapper">
+
+    <span>Welcome <?php echo $_SESSION['Role'];?></span>
+
+    <br>
     
     <?php display_flash(); ?>
     
     <?php if ($_SESSION['Role'] == 'admin') { ?>
 
-    <h1>Recent Transactions</h1>
-
-    <a href="apply_leave.php?ID=<?php echo $id;?>">Submit Leave</a><br>
-    <a href="add_personnel.php?ID=<?php echo $id;?>">Add Personnel</a><br>
-    
-    <form action="search.php?ID=<?php echo $id;?>&page=<?php echo $search;?>" method="get">
-        <input type="hidden" name="ID" value="<?php echo $id;?>">
-        <input type="search" name="search" placeholder="Search Here">
-        <input type="submit" value="Search"><a href="dashboard.php?ID=<?php echo $id;?>">Clear</a>
-    </form>
-
-    <table>
-        <tr>
-            <th>Date Filed</th>
-            <th>Name</th>
-            <th>No. of days</th>
-            <th>Type of Leave</th>
-            <th>Inclusive Days</th>
-            <th>SO Numbers</th>
-        </tr>
-            <?php foreach ($res as $r) {?>
-            <?php $date =$r['date'];
-
-                $date_obj = new DateTime($date);
-                $new_date = $date_obj->format("F j, Y");
-
-            ?>
-            <tr>
-                <td><?php echo $new_date?></td>
-                <td><?php echo $r['rank']. " " .$r['name']. " " .$r['lastname'];?></td>
-                <td><?php echo $r['days_number'];?></td>
-                <td><?php echo $r['leave_type'];?></td>
-                <td><?php echo $r['inclusive_days'];?></td>
-                <td><?php echo $r['so_numbers'];?></td>
-            </tr>
-            <?php }?>
+    <br>
+    <div class="dropdown">
+        <!-- Ang trigger element (Maaaring button o normal na link) -->
+        <button class="dropdown-btn">Leave Applications ▾</button>
         
-    </table>
+        <!-- Ang menu na lalabas kapag tinapatan ng mouse -->
+        <div class="dropdown-menu">
+            <a href="apply_leave.php?ID=<?php echo $id;?>"class="btn-style">Submit Leave</a>
+            <a href="https://docs.google.com/spreadsheets/d/1hnwehU0atv2peVhaOp23waWNPrfLm4AwtOckt1JXhVY/edit?gid=1278415470#gid=1278415470" target="_blank" class="btn-style">PJAO Leave Database</a>
+            <a href="https://drive.google.com/drive/folders/1sR37XvFeWluiWVpvWdvLcUHy5kiJ0I0z" target="_blank" class="btn-style">Upload SO & Leave App</a>
+        </div>
+    </div>
+    <div class="dropdown">
+        <!-- Ang trigger element (Maaaring button o normal na link) -->
+        <button class="dropdown-btn">Personnel ▾</button>
+        
+        <!-- Ang menu na lalabas kapag tinapatan ng mouse -->
+        <div class="dropdown-menu">
+            <a href="add_personnel.php?ID=<?php echo $id;?>"class="btn-style">Add Personnel</a>
+            <a href="add_designation.php?ID=<?php echo $id;?>"class="btn-style">Add Designation</a>
+            <a href="https://drive.google.com/drive/folders/1LGkzgQYwAMo0Ulon_FK9fKlpnqrNATTO?usp=sharing" target="_blank" class="btn-style">Disposition</a>
+        </div>
+    </div>
+    <div class="button-nav" style="float: right;">
+        <a href="logout.php" class="btn-style">Logout</a> 
+    </div>
+    
+    
+    <div class="clearboth"></div>
 
+    <h1>Recent Leave Transactions</h1>
 
-    <!------------------------------- Pagination ------------------------------->
-
-    <div style="margin-top: 25px;">
-
-    <?php if ($currentpage > 1) : ?>
-    <a href="dashboard.php?ID=<?php echo $id;?>&page=<?php echo $currentpage - 1;?>">Previous &laquo;</a>
-    <?php endif;?>
-
-    <span>Page <?php echo $currentpage;?></span>
-
-    <?php if ($currentpage < $total_pages) :?>
-    <a href="dashboard.php?ID=<?php echo $id;?>&page=<?php echo $currentpage + 1;?>">Next &raquo;</a>
-    <?php endif; ?>
+    <div class="search-bar">
+        <form action="search.php?ID=<?php echo $id;?>&page=<?php echo $search;?>" method="get">
+            <input type="hidden" name="ID" value="<?php echo $id;?>">
+            <input type="search" name="search" class="input-field" placeholder="Search Here">
+            <input type="submit" value="Search" class="button">
+            <a href="dashboard.php?ID=<?php echo $id;?>" class="btn-style">Clear</a>
+        </form>
     </div>
 
-    <!-------------------------------- End Pagination ------------------------------->
+    <div class="table-bar" style=" width: 100%;">
+        <table class="dash-table" style="width: 100%;">
+            <tr>
+                <th style="width: 10%; padding: 5px 0px;">Date Filed</th>
+                <th style="width: 10%;">Name</th>
+                <th style="width: 5%;">No. of days</th>
+                <th style="width: 10%;">Type of Leave</th>
+                <th style="width: 10%;">Inclusive Days</th>
+                <th style="width: 15%;">SO Numbers</th>
+            </tr>
+                <?php foreach ($res as $r) {?>
+                <?php $date =$r['date'];
 
+                    $date_obj = new DateTime($date);
+                    $new_date = $date_obj->format("F j, Y");
+
+                ?>
+                <tr>
+                    <td><?php echo $new_date?></td>
+                    <td><?php echo $r['rank']. " " .$r['name']. " " .$r['lastname'];?></td>
+                    <td><?php echo $r['days_number'];?></td>
+                    <td><?php echo $r['leave_type'];?></td>
+                    <td><?php echo $r['inclusive_days'];?></td>
+                    <td><?php echo $r['so_numbers'];?></td>
+                </tr>
+                <?php }?>
+        </table>
+    </div>
+
+    <div class="pagination-bar" style=" width: 100%; margin-top: 10px;">
+        <?php if ($currentpage > 1) : ?>
+            <a href="dashboard.php?ID=<?php echo $id;?>&page=<?php echo $currentpage - 1;?>"class="btn-style">Previous &laquo;</a>
+        <?php endif;?>
+
+    <!-- <span>Page <?php echo $currentpage;?></span> -->
+
+        <?php if ($currentpage < $total_pages) :?>
+            <a href="dashboard.php?ID=<?php echo $id;?>&page=<?php echo $currentpage + 1;?>" class="btn-style">Next &raquo;</a>
+        <?php endif; ?>
+    </div>
+
+    
    <?php } else { ?>
 
-        <h1>My Leave Requests</h1>
+        <br>
+        <div class="button-nav">
+            <a href="leave_requests.php?ID=<?php echo $id;?>"class="btn-style">Leave Requests</a>
+        </div>
+        <div class="button-nav">
+            <a href="logout.php" class="btn-style">Logout</a> 
+        </div>
+        <div class="clearboth"></div>
 
-        <a href="leave_requests.php?ID=<?php echo $id; ?>">View Here</a>
+   
+        <h1>My Profile</h1>
+        <?php 
+            $stmt = $pdo->prepare("SELECT * FROM `tbl_personnel` WHERE id =:aydi");
+            $stmt->execute(['aydi'=>$id]);
+            $u_res = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            //echo $u_res['name'];
+        ?>
+        <div style="border: 1px solid black; height: 300px; width: 30%; float: left; border-right: none;">
+            <div style="background-color: rgb(205, 205, 207); height: 93%; margin: 10px;"></div>
+        </div>
+        <div style="border: 1px solid black; height: 300px; width: 70%; float: right;">
+            <div style="height: 300px; width: 25%; float: left; line-height: 40px;">
+                <div class="my-profile-lbel"><label>Rank</label></div>
+                <div class="my-profile-lbel"><label>Name</label></div>
+                <div class="my-profile-lbel"><label>Middle Name</label></div>
+                <div class="my-profile-lbel"><label>Lastname</label></div>
+                <div class="my-profile-lbel"><label>Designation</label></div>
+            </div>
+            <div style="height: 300px; width: 45%; float: left; padding-left: 20px; line-height: 40px;">
+                <div class="my-profile-dtls"><label><?php echo $u_res['rank'];?></label></div>
+                <div class="my-profile-dtls"><label><?php echo $u_res['name'];?></label></div>
+                <div class="my-profile-dtls"><label><?php echo $u_res['midname'];?></label></div>
+                <div class="my-profile-dtls"><label><?php echo $u_res['lastname'];?></label></div>
+                <div class="my-profile-dtls"><label><?php echo $u_res['designation'];?></label></div>
+            </div>
+            <div style="height: 300px; width: 30%; float: right; padding-left: 20px; line-height: 40px;">
+                <div><a href="">PDS</a></div>
+                <div><a href="">SALN</a></div>
+                <div><a href="">SERVICE RECORD</a></div>
+                <div><a href="">OFFICE ORDER</a></div>
+                <div><a href="">JOB DESCRIPTION</a></div>
+                <div><a href="">2X2 PICTURE</a></div>
+                <div><a href="">SIGNATURE</a></div>
+            </div>
+            <div class="clearboth"></div>
+        </div>
+        <div class="clearboth"></div>
+
         
 
-   <?php } ?>
+
+<?php } ?>
+
+
+</div>
+    
 
     
 </body>

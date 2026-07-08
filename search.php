@@ -16,8 +16,6 @@ $_SESSION['UserLogin'];
 
 $id = $_GET['ID'];
 
-echo "Welcome ".$_SESSION['Role'];
-
 $search = $_GET['search'] ?? '';
 
 $currentpage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
@@ -70,6 +68,8 @@ if (!empty($search)) {
         $new_date = $date_obj->format("F j, Y");
 
     }
+} else {
+    redirect_to("dashboard.php?ID=$id");
 }
 
 ?>
@@ -82,31 +82,49 @@ if (!empty($search)) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <a href="logout.php">Logout</a> <br>
+
+<div class="wrapper">
+
+<span>Welcome <?php echo $_SESSION['Role'];?></span>
+
+ <a href="logout.php">Logout</a> <br>
     
     <?php display_flash(); ?>
     
     <?php if ($_SESSION['Role'] == 'admin') { ?>
+    <br>
 
-    <h1>Recent Transactions</h1>
+    <div class="button-nav">
+        <a href="apply_leave.php?ID=<?php echo $id;?>"class="btn-style">Submit Leave</a>
+    </div>
+    <div class="button-nav">
+        <a href="add_personnel.php?ID=<?php echo $id;?>"class="btn-style">Add Personnel</a>
+    </div>
+    <div class="button-nav">
+        <a href="logout.php" class="btn-style">Logout</a>
+    </div>
+    <div class="clearboth"></div>
 
-    <a href="apply_leave.php?ID=<?php echo $id;?>">Submit Leave</a><br>
-    <a href="add_personnel.php?ID=<?php echo $id;?>">Add Personnel</a><br>
-    
-    <form action="search.php?ID=<?php echo $id;?>&page=<?php echo $search;?>" method="get">
-        <input type="hidden" name="ID" value="<?php echo $id;?>">
-        <input type="search" name="search" placeholder="Search Here">
-        <input type="submit" value="Search"><a href="dashboard.php?ID=<?php echo $id;?>">Clear</a>
-    </form>
+    <h1>Recent Leave Transactions</h1>
 
-    <table>
+    <div class="search-bar">
+       <form action="search.php?ID=<?php echo $id;?>&page=<?php echo $search;?>" method="get">
+            <input type="hidden" name="ID" value="<?php echo $id;?>">
+            <input type="search" name="search" class="input-field" placeholder="Search Here">
+            <input type="submit" value="Search" class="button">
+            <a href="dashboard.php?ID=<?php echo $id;?>"class="btn-style">Clear</a>
+        </form>
+    </div>
+
+    <div class="table-bar"">
+        <table class="dash-table">
         <tr>
-            <th>Date Filed</th>
-            <th>Name</th>
-            <th>No. of days</th>
-            <th>Type of Leave</th>
-            <th>Inclusive Days</th>
-            <th>SO Numbers</th>
+            <th style="width: 10%; padding: 5px 0px;">Date Filed</th>
+                <th style="width: 10%;">Name</th>
+                <th style="width: 5%;">No. of days</th>
+                <th style="width: 10%;">Type of Leave</th>
+                <th style="width: 10%;">Inclusive Days</th>
+                <th style="width: 15%;">SO Numbers</th>
         </tr>
             <?php foreach ($res as $r) {?>
             <?php $date =$r['date'];
@@ -125,25 +143,21 @@ if (!empty($search)) {
             </tr>
             <?php }?>
         
-    </table>
-
-
-    <!------------------------------- Pagination ------------------------------->
-
-    <div style="margin-top: 25px;">
-
-    <?php if ($currentpage > 1) : ?>
-    <a href="search.php?ID=<?php echo $id;?>&search=<?php echo $search;?>&page=<?php echo $currentpage - 1;?>">Previous &laquo;</a>
-    <?php endif;?>
-
-    <span>Page <?php echo $currentpage;?></span>
-
-    <?php if ($currentpage < $total_pages) :?>
-    <a href="search.php?ID=<?php echo $id;?>&search=<?php echo $search;?>&page=<?php echo $currentpage + 1;?>">Next &raquo;</a>
-    <?php endif; ?>
+        </table>
     </div>
 
-    <!-------------------------------- End Pagination ------------------------------->
+    <div class="pagination-bar" style=" width: 100%; margin-top: 10px;">
+        <?php if ($currentpage > 1) : ?>
+            <a href="search.php?ID=<?php echo $id;?>&search=<?php echo $search;?>&page=<?php echo $currentpage - 1;?>"class="btn-style">Previous &laquo;</a>
+        <?php endif;?>
+
+    <!-- <span>Page <?php echo $currentpage;?></span> -->
+
+        <?php if ($currentpage < $total_pages) :?>
+            <a href="search.php?ID=<?php echo $id;?>&search=<?php echo $search;?>&page=<?php echo $currentpage + 1;?>"class="btn-style">Next &raquo;</a>
+        <?php endif; ?>
+    </div>
+
 
    <?php } else { ?>
 
@@ -153,6 +167,11 @@ if (!empty($search)) {
         
 
    <?php } ?>
+
+
+</div>
+
+   
 
     
 </body>

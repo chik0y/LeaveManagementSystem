@@ -15,9 +15,6 @@ $_SESSION['UserLogin'];
 
 $id = $_GET['ID'];
 
-echo "Welcome ".$_SESSION['Role']."<br>";
-
-
 
 if (isset($_POST['submit_leave'])) {
 
@@ -52,9 +49,8 @@ if (isset($_POST['submit_leave'])) {
         $errors[] = "Please enter SO Numbers.".'<br>';
     }
 
-    foreach ($errors as $error) {
-        echo '<div style="color: red;">'.$error.'</div>';
-    }
+    $_SESSION['Errors'] = $errors;
+
 
     if (empty($errors)) {
         
@@ -76,11 +72,23 @@ if (isset($_POST['submit_leave'])) {
         $wl = "Wellness Leave";
         $fl = "Forced Leave";
         $spl = "Special Privilege Leave";
+        $vl = "Vacation Leave";
+        $pl = "Paternity Leave";
 
-        if ((($new_leave == $sl) && $new_total_sum > 5) || (($new_leave == $wl) && $new_total_sum > 5) || (($new_leave == $fl) && $new_total_sum > 5)) {
+        //Wellness and Forced Leave Limit -------------------
+        if ((($new_leave == $wl) && $new_total_sum > 5) || (($new_leave == $fl) && $new_total_sum > 5)) {
             echo '<div style="color: red;">'."Please check your available number of leave.".'</div>';
         } 
+        //Special Privilege  Leave Limit -------------------
         elseif (($new_leave == $spl) && $new_total_sum > 3) {
+            echo '<div style="color: red;">'."Please check your available number of leave.".'</div>';
+        }
+        //Vacation Leave Limit -------------------
+        elseif (($new_leave == $vl) && $new_total_sum > 15) {  
+            echo '<div style="color: red;">'."Please check your available number of leave.".'</div>';
+        }
+        //Paternity Leave Limit -------------------
+        elseif (($new_leave == $pl) && $new_total_sum > 15) {  
             echo '<div style="color: red;">'."Please check your available number of leave.".'</div>';
         }
         else {
@@ -88,7 +96,7 @@ if (isset($_POST['submit_leave'])) {
                         VALUES (:usrid, :dte, :dys, :lv, :incdys, :sonum)");
                         $stmt->execute(['usrid'=>$personnel_id, 'dte'=>$date, 'dys'=>$days, 'lv'=>$new_leave, 'incdys'=>$new_inclusivedays, 'sonum'=>$new_so_number]);                                   
                     
-                        success_flash("Successfully added to database.");
+                        success_flash("<h3>Successfully added to database.</h3>");
                         redirect_to("dashboard.php?ID=$id");
         }
 
@@ -96,10 +104,9 @@ if (isset($_POST['submit_leave'])) {
 
 }
 
-    $stmt = $pdo->prepare("SELECT * FROM `tbl_personnel`");
-    $stmt->execute();
+    $stmt = $pdo->prepare("SELECT * FROM `tbl_personnel` WHERE role =:rle ORDER BY rank DESC ");
+    $stmt->execute(['rle'=>'user']);
     $users_res = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
 
 ?>
 <!DOCTYPE html>
@@ -111,37 +118,76 @@ if (isset($_POST['submit_leave'])) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<div class="wrapper">
+
+    <span>Welcome <?php echo $_SESSION['Role'];?></span>
     <br>
-    <a href="dashboard.php?ID=<?php echo $id;?>">Dahboard</a>
-    <a href="logout.php">Logout</a>
+    <br>
+    <div class="button-nav">
+        <a href="dashboard.php?ID=<?php echo $id;?>" class="btn-style">Dashboard</a>
+    </div>
+    <div class="button-nav">
+        <a href="logout.php" class="btn-style">Logout</a>
+    </div>
+    <div class="clearboth"></div>
+
     <h1>Leave Application</h1>
 
 <form action="" method="post">
-    <label>Date</label>
-    <input type="date" name="date"><br>
-    <label>Select Personnel</label>
-    <select name="sel_personnel">
-            <option selected disabled hidden>Select</option>
-        <?php foreach ($users_res as $user) { ?>
-            <option value="<?php echo $user['id']; ?>"><?php echo $user['rank']. " ". $user['name']. " ". $user['lastname']?></option>
-        <?php } ?>
-    </select><br>
-    <label>No. of Days</label>
-    <input type="text" name="days" placeholder="Number only"><br>
-    <label>Type of Leave</label>
-    <select name="leave_type">
-        <option selected disabled hidden>Select</option>
-        <option value="Sick Leave">Sick Leave</option>
-        <option value="Forced Leave">Forced Leave</option>
-        <option value="Wellness Leave">Wellness Leave</option>
-        <option value="Special Privilege Leave">Special Privilege Leave</option>
-    </select><br>
-    <label>Inclusive Days</label>
-    <input type="text" name="inclusivedays"><br>
-    <label>SO Numbers</label>
-    <input type="text" name="specialorder"><br>
-    <input type="submit" name="submit_leave">
+
+<?php
+    $errors[] = '';
+   foreach ($errors as $error) {
+        echo '<div style="color: red;">'.$error.'</div>';
+    }
+
+?>
+
+    <div style="width: 50%;">
+        <div style="width: 30%; float: left;">
+            <div class="input-h"><label>Date</label></div>   
+            <div class="input-h"><label>Select Personnel</label></div>
+            <div class="input-h"><label>No. of Days</label></div>
+            <div class="input-h"><label>Type of Leave</label></div>
+            <div class="input-h"><label>Inclusive Days</label></div>
+            <div class="input-h"><label>SO Numbers</label></div>
+        </div>
+        <div style="width: 70%; 50px; float: right;">
+            <div class="input-h"><input type="date" name="date" class="input-md"></div>
+            <div class="input-h">
+                <select name="sel_personnel"  class="input-md">
+                        <option selected disabled hidden>Select</option>
+                    <?php foreach ($users_res as $user) { ?>
+                        <option value="<?php echo $user['id']; ?>"><?php echo $user['rank']. " ". $user['lastname']. ", ". $user['name']. " " .$user['midname'][0]?></option>
+                    <?php } ?>
+                </select>
+            </div>
+            <div class="input-h"><input type="text" name="days" placeholder="Number only" class="input-md"><br></div>
+            <div class="input-h">
+                <select name="leave_type" class="input-md">
+                    <option selected disabled hidden>Select</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                    <option value="Forced Leave">Forced Leave</option>
+                    <option value="Wellness Leave">Wellness Leave</option>
+                    <option value="Special Privilege Leave">Special Privilege Leave</option>
+                    <option value="Vacation Leave">Vacation Leave</option>
+                    <option value="Paternity Leave">Paternity Leave</option>
+                </select>
+            </div>
+            <div class="input-h"><input type="text" name="inclusivedays" class="input-md"></div>
+            <div class="input-h"><input type="text" name="specialorder" class="input-md"></div>
+            <div class="input-h"><input type="submit" name="submit_leave" class="button"></div>
+        </div>
+        <div class="clearboth"></div>
+        
+    </div>
+
 </form>
+
+</div>
+
+
 
     
 </body>

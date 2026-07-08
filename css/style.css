@@ -1,8 +1,179 @@
+/* 1. Global Reset for spacing and box calculation */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 2. Setup smooth scrolling and full viewport height */
+html {
+  scroll-behavior: smooth;
+  height: 100%;
+}
+
+/* 3. Global Body defaults */
+body {
+  min-height: 100vh;
+  text-rendering: optimizeSpeed;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-family: Tahoma, sans-serif;
+  /* Set your global default font here */
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+/* 4. Remove default list styling */
+ul, ol {
+  list-style: none;
+}
+
+/* 5. Remove default link underlines and color inheritance */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* 6. Prevent media elements from breaking layouts */
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 7. Inherit fonts for input elements (avoids native system overrides) */
+input, button, textarea, select {
+  font: inherit;
+}
+
 th {
     border: 1px solid black !important;
-    padding: 10px 25px 10px 25px;
+    background-color: rgb(201, 201, 201);
 }
 td {
     border: 1px solid black;
     text-align: center;
+    padding: 5px;
 }
+h1 {
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+.input-field {
+    height: 30px;
+    font-size: 15px;
+    margin-left: 2px;
+    padding-left: 10px;
+}
+#login-form, label {
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 18px;
+}
+.button {
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 15px;
+    padding: 5px 13px 5px 13px;
+}
+.button-nav {
+    margin: 0 20px 0 0;
+    text-align: left;
+    float: left;
+}
+.clearboth {
+    clear: both;
+}
+.btn-style {
+  display: inline-block;
+  padding: 12px 16px;
+  background-color: rgb(205, 205, 207);
+  color: rgb(0, 0, 0);
+  text-decoration: none;
+}
+.wrapper {
+    width: 100%;
+    padding: 0 10% 0 10%;
+}
+.dash-table {
+    margin-top: 10px !important;
+}
+.input-md {
+  margin-bottom: 5px;
+  padding-left: 5px;
+  width: 100%;
+}
+.input-h {
+  height: 50px;
+}
+.table-bar {
+  width: 100%;
+}
+.search-bar {
+  width: 100%;
+}
+.my-profile-lbel {
+  background-color: rgb(205, 205, 207);
+  padding: 0 20px;
+  text-align: center;
+  margin: 10px;;
+}
+.my-profile-dtls {
+   padding: 0 20px;
+  margin: 10px;;
+}
+/* Container ng dropdown */
+.dropdown {
+  position: relative;
+  display: inline-block; /* Sinisiguradong sakto lang ang laki sa button */
+  float: left;
+}
+
+/* Disenyo ng pangunahing Button */
+.dropdown-btn {
+  background-color: rgb(205, 205, 207);
+  color: black;
+  padding: 12px 20px;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+/* Pagbabago ng kulay ng button kapag tinapatan ang mismong button */
+.dropdown-btn:hover {
+  background-color: rgb(155, 155, 155);
+}
+
+/* Ang nakatagong menu block */
+.dropdown-menu {
+  display: none;        /* Nakatago ito habang hindi pa tinatapatan ng mouse */
+  position: absolute;   /* Lumulutang sa ibabaw ng ibang elements */
+  background-color: #ffffff;
+  min-width: 180px;     /* Lapad ng dropdown box */
+  box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.15); /* Swabeng shadow effect */
+  border-radius: 5px;
+  margin-top: 0px;      /* Kaunting awang mula sa button */
+  z-index: 100;         /* Sinisiguradong hindi matatakpan ng ibang design */
+  overflow: hidden;     /* Para sumunod ang sulok ng mga links sa border-radius */
+}
+
+/* Disenyo ng mga links o clickable text sa loob ng menu */
+.dropdown-menu a {
+  color: #333333;
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;       /* Gagawin nitong buong hilera ang clickable area */
+  font-family: sans-serif;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+/* Hover effect para sa mga links sa loob ng dropdown */
+.dropdown-menu a:hover {
+  background-color: #f1f1f1;
+  color: black;      /* Nagiging green ang text kapag tinapatan */
+}
+
+/* 💡 ITO ANG PINAKAMAHALAGANG PARTE: */
+/* Kapag itinapat ang mouse sa `.dropdown`, ipakita ang `.dropdown-menu` */
+.dropdown:hover .dropdown-menu {
+  display: block;
+}
+
