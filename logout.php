@@ -8,7 +8,7 @@ session_start();
 unset($_SESSION['UserLogin']);
 unset($_SESSION['Role']);
 
-redirect_to("index.php");
+redirect_to("index_v2.php");
 
 
 ?>
